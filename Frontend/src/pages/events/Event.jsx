@@ -1,10 +1,11 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 
 import Header from '../landing/Components/Header';
 import BigFooter from "../BigFooter";
+import ImageViewer from "../../components/ImageViewer";
 
 import {Contex} from "../../App"
 import { useContext } from 'react';
@@ -12,7 +13,7 @@ import { useContext } from 'react';
 export default function Event() {
   const { id : eventId } = useParams();// Get the eventId from the URL
   const {login}=useContext(Contex);
-  console.log("Current eventId from URL:", eventId); // Debugging: Check if eventId is correct
+  const [previewIndex, setPreviewIndex] = useState(null);
 
   const {
     data: event,
@@ -62,12 +63,12 @@ export default function Event() {
 
   return (
     <main>
-      <section className='px-5 py-2 pt-5 bg-gray-100'>
+      <section className="public-header-wrap">
         <Header login={login} />
       </section>
 
       <section
-        className='bg-gradient-to-b from-[#0095ff32] to-white min-h-[70vh] pt-30 px-10 relative'
+        className="public-detail"
       >
         {isLoading && (
           <p className="text-center text-gray-500 py-10">Loading event details…</p>
@@ -83,36 +84,27 @@ export default function Event() {
 
         {!isLoading && !isError && event ? (
           <section>
-            <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[28rem] ">
+            <div className="public-event-gallery">
               {images.length > 0 ? (
                 // Limiting to 5 images for the grid layout (adjust if your design supports more)
                 images.slice(0, 5).map((image, index) => (
-                  <img
-                    key={index}
-                    src={image}
-                    alt={`event-${index}`}
-                    className={`w-full h-full object-cover rounded-2xl 
-                                ${index === 0 ? 'col-span-2 row-span-2' : ''} 
-                                ${index !== 0 ? 'aspect-square' : ''}
-                                ${index === 0 ? '' : 'transition-transform transform '}`}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = "/fallback.png"; // Fallback image if loading fails
-                    }}
-                  />
+                  <button key={index} type="button" className="public-gallery-trigger" onClick={() => setPreviewIndex(index)} aria-label={`Enlarge event image ${index + 1}`}>
+                    <img src={image} alt={`${event.title}, image ${index + 1}`} />
+                    <span className="public-image-hint" aria-hidden="true">⤢ View image</span>
+                  </button>
                 ))
               ) : (
-                <div className="col-span-4 row-span-2 flex items-center justify-center bg-gray-200 rounded-2xl">
+                <div className="public-gallery-empty">
                   <p className="text-gray-500">No images available for this event.</p>
                 </div>
               )}
             </div>
 
-            <div className="pl-20 pr-10 pt-10">
-              <h1 className="text-4xl tracking-wider text-gray-600 font-semibold pt-10 pb-4 ">{event.title}</h1>
+            <div className="public-detail-copy">
+              <h1>{event.title}</h1>
               <p
                 style={{ wordSpacing: '0.2rem' }}
-                className="text-gray-500 text-[.9rem] tracking-wider leading-[1.7rem] pb-40 pl-5">{event.description}</p>
+                >{event.description}</p>
             </div>
           </section>
         ) : (
@@ -123,6 +115,7 @@ export default function Event() {
         )}
       </section>
 
+      {previewIndex !== null && <ImageViewer images={images} initialIndex={previewIndex} title={event?.title} onClose={() => setPreviewIndex(null)} />}
       <BigFooter />
     </main>
   );

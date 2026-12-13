@@ -10,7 +10,7 @@ import BigFooter from '../BigFooter';
 import DisplayEventAnnounce from '../events/components/DisplayEventAnnounce';
 import { Contex } from '../../App';
 
-export default function AllAnnouncements({ clubId }) {
+export default function AllAnnouncements() {
   const navigate = useNavigate();
   const { login } = useContext(Contex);
   const [searchTerm, setSearchTerm] = useState('');
@@ -42,29 +42,24 @@ export default function AllAnnouncements({ clubId }) {
 
   return (
     <>
-      <section className="px-5 py-2 pt-5 bg-gray-100">
+      <section className="public-header-wrap">
         <Header login={login} />
       </section>
 
-      <main
-        className="bg-gradient-to-b from-[#0095ff32] to-white min-h-[70vh] relative
-        before:content-['ENSET'] before:text-[400px] before:text-white before:z-20 before:absolute
-        before:flex before:justify-center before:tracking-widest before:-translate-y-10
-        before:text-center before:left-0 before:border-l-8"
-      >
-        {/* Search Input */}
-        <div className="flex justify-center z-[10000] h-20 w-fit right-0 absolute top-0 mb-20">
+      <main className="public-list-main">
+        <div className="public-container">
+        <div className="public-search">
           <input
             onChange={(e) => setSearchTerm(e.target.value)}
             type="text"
             placeholder="Search Announcement By Name"
-            className="h-10 w-80 my-10 mr-6 rounded-2xl text-sm text-gray-400 bg-white border border-gray-300 placeholder:text-[.7rem] placeholder:text-gray-300 pl-5 focus:outline-1"
+            aria-label="Search announcements"
           />
         </div>
 
-        <div className="w-full h-fit flex flex-wrap pt-30 px-6 gap-10 z-50 relative mb-10">
+        <div className="public-card-grid">
           {isLoading ? (
-                     <div className="flex justify-center w-full text-center text-green-400 items-center py-10 mt-50">
+                     <div className="public-status">
                        <FontAwesomeIcon icon={faSpinner} spin size="2x" />
                      </div>
                    ) : isError ? (
@@ -78,14 +73,13 @@ export default function AllAnnouncements({ clubId }) {
               />
             ))
           ) : (
-            <p className="text-center w-fu text-gray-500 py-10">Nothing found.</p>
+            <p className="public-status">Nothing found.</p>
           )}
         </div>
 
-        <div className='w-full h-fit pt-38'>
-        <BigFooter />
         </div>
       </main>
+      <BigFooter />
     </>
   );
 }

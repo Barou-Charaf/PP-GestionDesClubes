@@ -1,5 +1,6 @@
 // src/App.jsx
 import './App.css';
+import './public.css';
 import 'react-toastify/dist/ReactToastify.css';
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';

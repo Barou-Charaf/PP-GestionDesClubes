@@ -13,10 +13,10 @@ export default function NotFound() {
     
     <div className="flex flex-col items-center justify-center min-h-[500px] bg-white text-gray-800">
    
-      <div className="flex items-center space-x-4">
+      <div className="flex items-center gap-4 px-5">
         <p className="text-3xl font-semibold border-r pr-4 border-gray-400">404</p>
         <div className="flex flex-col">
-          <p className="text-xl">This page could not be found.</p>
+          <p className="text-base sm:text-xl">This page could not be found.</p>
          
         </div>
       </div>

@@ -8,7 +8,8 @@ My contribution to this project is the **frontend only**: building the React int
 
 ## Features
 
-- Public club profiles, event listings, and announcements.
+- Responsive landing page, public club profiles, event listings, announcements, and login.
+- Full-size event and announcement image previews with zoom and gallery navigation.
 - Login with role-based navigation for `super_admin` and `admin_club` accounts.
 - Super administrator screens for clubs, club administrators, users, rooms, and reservation approvals.
 - Club administrator screens for profile updates, events, announcements, and room/material reservation requests.
@@ -201,8 +202,13 @@ Run these inside `Frontend/`:
 | --- | --- |
 | `npm run dev` | Start the Vite development server |
 | `npm run build` | Build the frontend into `dist/` |
+| `npm run build:collages` | Regenerate the composed landing-page images from the original assets |
 | `npm run preview` | Serve the built frontend locally; the API must run separately |
 | `npm run lint` | Run the existing ESLint checks |
+
+### Landing-page artwork
+
+Each overlapping photo group is a single transparent WebP image in `Frontend/src/assets/collages/`. Its proportions stay fixed as the layout resizes. The original photos and logos are preserved in `Frontend/src/assets/`; edit the composition coordinates in `Frontend/scripts/build-collages.mjs` and run `npm run build:collages` to regenerate the artwork. The generated images are included in the frontend, so normal builds do not need to regenerate them.
 
 ## Troubleshooting
 
