@@ -1,3 +1,4 @@
+import ClubModal from './components/ClubModal';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { useState } from 'react';
@@ -7,13 +8,13 @@ import ReserveMaterial from './ReserveMaterial';
 import MyMaterialReservations from './MyMaterialReservations';
 import Cookies from 'js-cookie';
 
-const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
+const MaterialReservation = ({ setMateriel, clubId }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [reserve, setReserve] = useState(false);
   const [seeReservations, setSeeReservations] = useState(false);
   const token = Cookies.get('auth_token');
 
-  const { data: allReservations = [], isLoading } = useQuery({
+  const { data: allReservations = [], isLoading, isError } = useQuery({
     queryKey: ['material-reservations'],
     queryFn: async () => {
       const res = await axios.get('http://localhost:8000/api/materials', {
@@ -22,7 +23,7 @@ const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
           Authorization: `Bearer ${token}`,
         },
       });
-      return res.data.data.map(r => ({
+      return (res.data.data || []).map(r => ({
         id: r.id,
         reason: r.pdf_demande,
         date: new Date(r.created_at).toLocaleDateString(),
@@ -63,8 +64,8 @@ const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
   };
 
   return (
-    <section className="absolute top-30 left-0 right-0 z-100 h-full bg-gradient-to-b from-[#e6f0ff] to-white p-6">
-      <div className="flex justify-end gap-4 mb-4">
+    <ClubModal title="Material Reservation" description="Track equipment requests and submit a new request." onClose={() => setMateriel(false)} wide>
+      <div className="club-reservation-toolbar">
         <button
           onClick={() => setSeeReservations(true)}
           className="btn bg-white text-gray-900 rounded-full border border-gray-300 hover:bg-black hover:text-white"
@@ -75,24 +76,18 @@ const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
           onClick={() => setReserve(true)}
           className="btn bg-white text-gray-900 rounded-full border border-gray-300 hover:bg-black hover:text-white"
         >
-          Reserve
+          New reservation
         </button>
       </div>
 
-      <div className="bg-white relative p-4 rounded-lg shadow-md w-full max-w-5xl mx-auto">
-        <button
-          onClick={() => setMateriel(false)}
-          className="btn absolute -left-4 -top-5 bg-white border border-gray-300 size-11 p-0 rounded-full flex items-center justify-center"
-        >
-          <FontAwesomeIcon icon={faChevronLeft} className="w-4 h-4 text-gray-700" />
-        </button>
+      <div className="club-reservation-list">
 
-        <h2 className="text-lg font-semibold text-gray-800 mb-4">Material Reservations</h2>
+
 
         {isLoading ? (
           <p>Loading...</p>
-        ) : (
-          <table className="min-w-full text-sm">
+        ) : isError ? <p role="alert" className="club-notice club-notice-error">Unable to load material requests. Please try again.</p> : (
+          <div className="club-table-scroll"><table className="min-w-full text-sm">
             <thead className="bg-black text-white">
               <tr>
                 <th className="px-6 py-3 text-left">ID</th>
@@ -102,6 +97,7 @@ const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
+              {!currentReservations.length && <tr><td colSpan={4} className="club-table-empty">No material requests yet. Start with a new reservation.</td></tr>}
               {currentReservations.map((reservation) => (
                 <tr key={reservation.id}>
                   <td className="px-6 py-4">{reservation.id}</td>
@@ -121,12 +117,12 @@ const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
 
-        <div className="flex justify-center mt-4">
+        <div className="club-pagination">
           <button
-            onClick={() => paginate(currentPage - 1)}
+            aria-label="Previous page" onClick={() => paginate(currentPage - 1)}
             disabled={currentPage === 1}
             className="btn px-3 py-2 border border-gray-300 bg-white rounded-l-md disabled:opacity-50"
           >
@@ -136,7 +132,7 @@ const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
             {currentPage} of {totalPages}
           </span>
           <button
-            onClick={() => paginate(currentPage + 1)}
+            aria-label="Next page" onClick={() => paginate(currentPage + 1)}
             disabled={currentPage === totalPages}
             className="btn px-3 py-2 border border-gray-300 bg-white rounded-r-md disabled:opacity-50"
           >
@@ -159,7 +155,7 @@ const MaterialReservation = ({ materiel, setMateriel, clubId }) => {
           token={token}
         />
       )}
-    </section>
+    </ClubModal>
   );
 };
 

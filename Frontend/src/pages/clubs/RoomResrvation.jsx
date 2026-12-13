@@ -1,3 +1,4 @@
+import ClubModal from './components/ClubModal';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
@@ -27,7 +28,7 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
   });
 
   const reservationsPerPage = 5;
-  const totalPages = Math.ceil(reservations.length / reservationsPerPage);
+  const totalPages = Math.max(1, Math.ceil(reservations.length / reservationsPerPage));
   const currentReservations = reservations.slice(
     (currentPage - 1) * reservationsPerPage,
     currentPage * reservationsPerPage
@@ -40,12 +41,12 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
 
   // Only this club's reservations for the "My Reservations" modal
   const myReservations = reservations.filter(
-    (r) => r.club_id === Number(clubId)
+    (r) => Number(r.club_id) === Number(clubId)
   );
 
   return (
-    <section className='absolute top-30 left-0 right-0 z-100 h-150 bg-gradient-to-b from-[#e6f0ff] to-white flex flex-col justify-center items-center'>
-      <div className='w-[90%] flex gap-5 h-30 flex-row-reverse items-end'>
+    <ClubModal title="Room Reservation" description="Browse scheduled rooms and manage your club’s bookings." onClose={() => setRoom(false)} wide>
+      <div className="club-reservation-toolbar">
         <button
           onClick={() => setSeeReservations(true)}
           className='btn bg-white text-gray-900 rounded-full border h-fit border-gray-300 hover:bg-black hover:text-white'
@@ -56,19 +57,13 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
           onClick={() => setReserve(true)}
           className='btn bg-white text-gray-900 rounded-full border h-fit border-gray-300 hover:bg-black hover:text-white'
         >
-          Reserve
+          New reservation
         </button>
       </div>
 
-      <div className="bg-white relative p-4 rounded-lg shadow-md w-[90%] m-auto">
-        <button
-          onClick={() => setRoom(false)}
-          className="btn absolute -left-4 -top-5 bg-white border border-gray-300 size-11 p-0 rounded-full flex items-center justify-center"
-        >
-          <FontAwesomeIcon icon={faChevronLeft} className="w-4 h-4 text-gray-700" />
-        </button>
+      <div className="club-reservation-list">
 
-        <h2 className="text-lg font-semibold text-gray-800 mb-4">TABLE RESERVATION</h2>
+
 
         {isLoading ? (
           <p className="text-center py-6 text-gray-500">Loading reservations...</p>
@@ -76,7 +71,7 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
           <p className="text-center py-6 text-red-500">Failed to load reservations</p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="club-table-scroll">
               <table className="min-w-full">
                 <thead className="bg-black text-white">
                   <tr>
@@ -90,6 +85,7 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
+                  {!currentReservations.length && <tr><td colSpan={7} className="club-table-empty">No room reservations yet.</td></tr>}
                   {currentReservations.map((res) => (
                     <tr key={res.id}>
                       <td className="px-6 py-4 text-sm text-gray-900">{res.id}</td>
@@ -106,9 +102,9 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
             </div>
 
             {/* Pagination */}
-            <div className="flex items-center justify-center mt-4">
+            <div className="club-pagination">
               <button
-                onClick={() => paginate(currentPage - 1)}
+                aria-label="Previous page" onClick={() => paginate(currentPage - 1)}
                 disabled={currentPage === 1}
                 className="px-3 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
               >
@@ -118,7 +114,7 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
                 {currentPage} of {totalPages}
               </p>
               <button
-                onClick={() => paginate(currentPage + 1)}
+                aria-label="Next page" onClick={() => paginate(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 className="px-3 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
               >
@@ -144,7 +140,7 @@ const RoomResrvation = ({ setRoom, token, clubId }) => {
           clubId={clubId}
         />
       )}
-    </section>
+    </ClubModal>
   );
 };
 

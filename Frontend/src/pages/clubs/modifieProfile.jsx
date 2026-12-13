@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import axios from 'axios';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+
+import ClubModal from './components/ClubModal';
 
 // Validation schema
 const schema = yup.object().shape({
@@ -37,6 +39,7 @@ const ModifieProfile = ({ edit, setEdit, clubId, currentClubData, token }) => {
   );
 
   const queryClient = useQueryClient();
+  const [saveError, setSaveError] = useState('');
 
   const { register, handleSubmit, control, formState: { errors, isSubmitting }, reset } = useForm({
     resolver: yupResolver(schema),
@@ -85,27 +88,22 @@ const ModifieProfile = ({ edit, setEdit, clubId, currentClubData, token }) => {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['club-profile', clubId]);
-      queryClient.invalidateQueries(['clubs']);
+      queryClient.invalidateQueries({ queryKey: ['club-profile', clubId] });
+      queryClient.invalidateQueries({ queryKey: ['clubs'] });
       toast.success('Club profile updated successfully!', {
         position: "top-right",
         autoClose: 2000,
       });
-      setTimeout(() => {
-        setEdit(false);
-        window.location.reload();
-      }, 2500);
+      setEdit(false);
     },
     onError: (error) => {
       console.error('Error updating club profile:', error.response?.data || error.message);
-      toast.error(`Failed to update club profile: ${error.response?.data?.message || error.message || 'Unknown error'}`, {
-        position: "top-right",
-        autoClose: 5000,
-      });
+      setSaveError(error.response?.data?.message || 'Unable to update your profile. Please try again.');
     },
   });
 
   const onSubmit = (data) => {
+    setSaveError('');
     updateClubMutation.mutate(data);
   };
 
@@ -146,32 +144,24 @@ const ModifieProfile = ({ edit, setEdit, clubId, currentClubData, token }) => {
   }, [edit, currentClubData, reset]);
 
   return (
-    <div className="bg-[#000000aa] h-[450%] p-8 pt-24 absolute z-[1000000] top-0 right-0 left-0 bottom-0 overflow-auto">
-      <form onSubmit={handleSubmit(onSubmit)}  className="bg-white scale-90 rounded-lg shadow-lg p-8 max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10">
+    <ClubModal title="Edit Profile" description="Make it easy for students to discover and contact your club." onClose={() => setEdit(false)} busy={updateClubMutation.isPending} wide>
+      <form onSubmit={handleSubmit(onSubmit)}  className="club-form club-profile-form">
         {/* Left panel */}
-        <div className="col-span-1  relative flex flex-col items-center bg-gray-100 p-8 rounded-lg">
+        <div className="club-photo-panel">
           {/* Toggle */}
           <Controller
             control={control}
             name="verified"
             render={({ field }) => (
-              <label className="absolute top-6 right-6 cursor-pointer">
+              <label className="club-active-toggle">
                 <input
                   type="checkbox"
+                  aria-label="Club active"
                   checked={field.value}
                   onChange={e => field.onChange(e.target.checked)}
-                  className="sr-only"
+                  className="club-checkbox"
                 />
-                <span
-                  className={`block w-12 h-6 rounded-full transition-colors duration-300 ${
-                    field.value ? 'bg-green-400' : 'bg-gray-400'
-                  }`}
-                />
-                <span
-                  className={`block absolute top-0 left-0 w-6 h-6 rounded-full bg-white shadow transform transition-transform duration-300 ${
-                    field.value ? 'translate-x-6' : 'translate-x-0'
-                  }`}
-                />
+                <span>Club active</span>
               </label>
             )}
           />
@@ -191,52 +181,52 @@ const ModifieProfile = ({ edit, setEdit, clubId, currentClubData, token }) => {
                 type="file"
                 accept="image/*"
                 onChange={e => handlePhotoChange(e.target.files[0], field.onChange)}
-                className="mt-6 hidden"
+                className="club-file-input"
               />
             )}
           />
-          <label htmlFor='uploadImage' className="mt-4 text-2xl active:scale-[.98] text-gray-700 cursor-pointer hover:underline font-semibold">
-            <u>Upload a Photo</u>
+          <label htmlFor='uploadImage' className="club-upload-label">
+            Club photo · JPEG, PNG or GIF, up to 5 MB
           </label>
 
           {errors.photo && <p className="text-red-600 text-sm mt-2">{errors.photo.message}</p>}
 
-          <h3 className="font-semibold text-2xl mt-10">Identity Verification</h3>
-          <p className="text-base text-center text-gray-600 leading-relaxed mt-3 max-w-xs">
+          <h3 className="club-panel-title">Club identity</h3>
+          <p className="club-field-help">
             Officially recognized by ENSET<br />Registered under Student Affairs Department.
           </p>
         </div>
 
         {/* Right panel */}
-        <div className="col-span-2 space-y-8">
+        <div className="club-profile-fields">
           <div>
-            <label className="block text-lg font-medium mb-2">Club name</label>
+            <label htmlFor="profile-clubName">Club name</label>
             <input
               type="text"
-              {...register('clubName')}
+              id="profile-clubName" {...register('clubName')}
               className="w-full border border-gray-400 rounded-lg p-3 text-lg"
             />
             {errors.clubName && <p className="text-red-600 text-sm mt-1">{errors.clubName.message}</p>}
           </div>
 
           <div>
-            <label className="block text-lg font-medium mb-2">Description</label>
+            <label htmlFor="profile-description">Description</label>
             <textarea
-              {...register('description')}
+              id="profile-description" {...register('description')}
               className="w-full border border-gray-400 rounded-lg p-3 h-40 text-lg resize-none"
             />
             {errors.description && <p className="text-red-600 text-sm mt-1">{errors.description.message}</p>}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="club-field-grid">
             {['phone', 'facebook', 'instagram', 'linkedin'].map((field, idx) => (
               <div key={idx}>
-                <label className="block text-lg font-medium mb-2">
+                <label htmlFor={`profile-${field}`}>
                   {field.charAt(0).toUpperCase() + field.slice(1)}
                 </label>
                 <input
                   type="text"
-                  {...register(field)}
+                  id={`profile-${field}`} {...register(field)}
                   className="w-full border border-gray-400 rounded-lg p-3 text-lg"
                 />
                 {errors[field] && <p className="text-red-600 text-sm mt-1">{errors[field].message}</p>}
@@ -245,35 +235,35 @@ const ModifieProfile = ({ edit, setEdit, clubId, currentClubData, token }) => {
           </div>
 
           <div>
-            <label className="block text-lg font-medium mb-2">Email</label>
+            <label htmlFor="profile-email">Email</label>
             <input
               type="email"
-              {...register('email')}
+              id="profile-email" {...register('email')}
               className="w-full border border-gray-400 rounded-lg p-3 text-lg"
             />
             {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
           </div>
 
-          <div className="flex justify-end items-center space-x-8 pt-6">
+          {saveError && <p role="alert" className="club-notice club-notice-error">{saveError}</p>}
+          <div className="club-form-actions">
             <button
               onClick={() => setEdit(false)}
               type="button"
-              className="flex items-center text-gray-700 border border-gray-300 btn rounded-full bg-gray-200 hover:bg-gray-300 px-8 py-2 text-lg font-semibold"
+              className="club-button-secondary" disabled={updateClubMutation.isPending}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || updateClubMutation.isPending}
-              className="bg-black text-white px-10 py-2 rounded-full disabled:opacity-50 cursor-pointer text-lg font-semibold  transition-colors"
+              className="club-button-primary"
             >
-              {updateClubMutation.isPending ? 'Saving...' : 'Save'}
+              {updateClubMutation.isPending ? 'Saving…' : 'Save changes'}
             </button>
           </div>
         </div>
       </form>
-      <ToastContainer />
-    </div>
+    </ClubModal>
   );
 };
 
