@@ -1,0 +1,8 @@
+# Backend checkout and local development documents are not published here.
+/gestion_clubs/
+docs/
+
+# Local environment settings (keep examples shareable).
+.env
+.env.*
+!.env.example

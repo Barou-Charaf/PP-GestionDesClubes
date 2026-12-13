@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Cookies from "js-cookie";
 import SidebarItem from "./SidebarItem";
-import Logo from "../../../assets/EnsetLogo.png";
+import Logo from "../../../assets/ensetLogo.png";
 import {
   LayoutGrid,
   Building2,
