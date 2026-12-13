@@ -1,0 +1,96 @@
+name: Frontend CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke-test:
+    name: Build and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Frontend
+    env:
+      FRONTEND_PORT: "8080"
+
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build frontend image
+        run: docker compose build --pull
+
+      - name: Start frontend and wait for readiness
+        run: docker compose up --wait --wait-timeout 60
+
+      - name: Check pages and built assets
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+
+          base = "http://127.0.0.1:8080"
+
+          def get(path):
+              with urlopen(base + path, timeout=10) as response:
+                  assert response.status == 200, path
+                  return response.read(), response.headers.get_content_type()
+
+          index, content_type = get("/")
+          assert content_type == "text/html"
+          assert b'<div id="root"></div>' in index
+          for route in ("/login", "/admin", "/clubs/1"):
+              assert get(route)[0] == index, f"SPA route failed: {route}"
+
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.paths = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "script" and attrs.get("src"):
+                      self.paths.append(attrs["src"])
+                  if tag == "link" and attrs.get("rel") == "stylesheet":
+                      self.paths.append(attrs["href"])
+
+          assets = Assets()
+          assets.feed(index.decode())
+          assert assets.paths, "No built assets found"
+          for path in assets.paths:
+              body, mime = get(path)
+              assert body and mime != "text/html", f"Invalid asset: {path}"
+
+          try:
+              get("/assets/missing-file.js")
+          except HTTPError as error:
+              assert error.code == 404
+          else:
+              raise AssertionError("Missing assets must return 404")
+
+          print("Frontend routes and built assets passed.")
+          PY
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop CI containers
+        if: always()
+        run: docker compose down --remove-orphans

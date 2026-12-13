@@ -59,6 +59,42 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Stop the frontend with `Ctr
 
 The API must also be running on port **8000**. Existing components call `http://localhost:8000/api`; login calls `http://127.0.0.1:8000/api/login`. Uploaded media also comes from port 8000. There is currently no frontend environment variable for the API URL. Keep the backend at this address for local development.
 
+### Run the frontend with Docker Compose
+
+With Docker and the Compose plugin installed, run from the repository root:
+
+```bash
+docker compose -f Frontend/compose.yaml up --build --wait
+```
+
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). This builds the React application with Node.js 22 and serves the static output using Nginx. Direct navigation and refreshes on routes such as `/login` and `/admin` are supported. The container has a `/healthz` readiness endpoint.
+
+The container runs the frontend only. Start the API separately using the backend instructions below. API calls originate in your browser, so the existing localhost API URLs still work. This setup is for local use; a remote deployment would need a reachable API URL configured in the frontend first.
+
+Rebuild after changing frontend source. To use another port or stop the frontend:
+
+```bash
+FRONTEND_PORT=8081 docker compose -f Frontend/compose.yaml up --build --wait
+# Stop when finished:
+docker compose -f Frontend/compose.yaml down
+```
+
+Port 8080 allows the container to run alongside the Vite development server on port 5173. Local dependencies, build output, `.env` files, and working notes are excluded from the Docker build context.
+
+## Pull request workflow
+
+The workflow in `.github/workflows/frontend-ci.yml` runs on pull requests targeting any branch, including `dev` and `main`, and supports manual runs through GitHub Actions. It:
+
+1. Validates the frontend Compose configuration.
+2. Runs `npm ci` and `npm run build` inside the Docker build.
+3. Starts the container and waits for its health check.
+4. Checks the home page, React route fallbacks, JavaScript/CSS assets, and missing-asset responses.
+5. Removes the CI containers, including after a failure.
+
+The job uses read-only repository permissions and does not fetch the local backend repository. These checks validate the frontend container; API integration requires the separate backend. The existing lint command currently reports source errors, so lint is not a required gate in this workflow.
+
+No image publishing or remote deployment is configured. A deployment destination and its credentials must be chosen before adding that step. The PR workflow follows the [checkout action documentation](https://github.com/actions/checkout), and container readiness uses [Compose's `--wait` option](https://docs.docker.com/reference/cli/docker/compose/up/).
+
 ## Run the local backend
 
 The Laravel backend is a separate dependency. It is not part of the frontend contribution. Keep its credentials, database, dependencies, and local setup in `gestion_clubs/`.
