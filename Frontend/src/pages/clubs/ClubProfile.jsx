@@ -1,5 +1,7 @@
 // src/pages/clubs/ClubProfile.jsx
 import { useState, useEffect, useContext } from 'react';
+import { CalendarPlus, Megaphone } from 'lucide-react';
+import './club-workspace.css';
 import Header from '../landing/Components/Header';
 import K from '../../assets/ensetLogo.png';
 import BigFooter from '../BigFooter';
@@ -80,7 +82,6 @@ export default function ClubProfile() {
       if (res.data?.logo && !res.data.logo.startsWith('http')) {
         res.data.logo = `http://localhost:8000${res.data.logo.startsWith('/') ? '' : '/'}${res.data.logo}`;
       }
-      console.log("clubdata",res.data);
       return res.data;
     },
   });
@@ -142,27 +143,28 @@ export default function ClubProfile() {
         <Header login={login} />
       </div>
 
-      <main className="public-club-main">
+      <main className="public-club-main club-workspace">
         <div className="public-container public-club-layout">
           {/* ─── left column ─── */}
-          <section className="public-club-sidebar pt-10 pb-7 flex flex-col bg-gray-100 space-y-8 rounded-3xl items-center">
+          <section className="public-club-sidebar club-identity-card">
             <img
               src={club.logo || K}
               alt={club.name}
               width={180}
-              className="rounded-full object-cover h-[180px]"
+              className="club-avatar"
               onError={(e) => { e.target.onerror = null; e.target.src = K; }}
             />
-            <div className="w-full text-sm px-5 items-center space-y-1">
-              <h2 className="text-[1.4rem] font-bold w-[80%] m-auto">Identity Verification</h2>
-              <p className="text-[.8rem] w-[80%] text-gray-600 m-auto tracking-wide mt-3 mb-3">
+            <div className="club-identity-copy">
+              <p className="club-eyebrow">ENSET student club</p>
+              <h2>{club.name}</h2>
+              <p className="club-recognition">
                 Officially recognized by ENSET under Student Affairs Department.
               </p>
-              <p className="text-2xl font-bold w-[80%] m-auto">{club.name}</p>
-              <p className="text-gray-500 w-[80%] m-auto mt-2 mb-1">
+              <h3 className="club-contact-title">Contact & social</h3>
+              <p className="club-contact">
                 <FontAwesomeIcon icon={faEnvelope} /> {club.email || 'N/A'}
               </p>
-              <p className="text-gray-500 w-[80%] m-auto mb-1">
+              <p className="club-contact">
                 <FontAwesomeIcon icon={faPhone} /> {club.phone || 'N/A'}
               </p>
               {club.instagram && (
@@ -170,7 +172,7 @@ export default function ClubProfile() {
                   href={club.instagram.startsWith('http') ? club.instagram : `https://${club.instagram}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-500 w-[80%] m-auto mt-2 mb-1 block hover:underline">
+                  className="club-contact">
                   <FontAwesomeIcon icon={faInstagram} /> Instagram
                 </a>
               )}
@@ -179,7 +181,7 @@ export default function ClubProfile() {
                   href={club.linkedin.startsWith('http') ? club.linkedin : `https://${club.linkedin}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-500 w-[80%] m-auto mb-1 block hover:underline">
+                  className="club-contact">
                   <FontAwesomeIcon icon={faLinkedin} /> LinkedIn
                 </a>
               )}
@@ -188,7 +190,7 @@ export default function ClubProfile() {
                   href={club.facebook.startsWith('http') ? club.facebook : `https://${club.facebook}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-500 w-[80%] m-auto block hover:underline">
+                  className="club-contact">
                   <FontAwesomeIcon icon={faFacebook} /> Facebook
                 </a>
               )}
@@ -199,7 +201,7 @@ export default function ClubProfile() {
           <section className="public-club-content">
            <div className="public-club-heading">
             <div className=" pb-5">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-700">Hello TO [{club.name}]</h2>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-700">Hello TO [{club.name}]</h1>
               <p className="text-gray-800 text-[1.3rem] underline mt-2">Reviewed By You</p>
             </div>
             { club.active ? <span
@@ -228,19 +230,19 @@ export default function ClubProfile() {
         </div>
 
         {/* ─── tabs & content list ─── */}
-        <section className="public-container pt-8">
-          <div className="public-club-tabs">
+        <section className="public-container club-feed">
+          <div className="club-feed-heading"><div><p className="club-eyebrow">Community board</p><h2>Latest from the club</h2></div><div className="public-club-tabs">
             <button
               onClick={() => setActiveTab('announcements')}
-              className={`btn rounded-full border ${activeTab === 'announcements' ? 'bg-black text-white' : 'bg-white text-gray-600'}`}>
+              aria-pressed={activeTab === 'announcements'} className="club-tab">
               Announcements
             </button>
             <button
               onClick={() => setActiveTab('events')}
-              className={`btn rounded-full border ${activeTab === 'events' ? 'bg-black text-white' : 'bg-white text-gray-600'}`}>
+              aria-pressed={activeTab === 'events'} className="club-tab">
               Events
             </button>
-          </div>
+          </div></div>
 
           <div className="public-card-grid">
             {contentLoading ? (
@@ -266,7 +268,7 @@ export default function ClubProfile() {
                 />
               ))
             ) : (
-              <p className="text-center text-gray-500 py-10">No {activeTab} for now</p>
+              <div className="club-empty-state"><Megaphone size={28} /><h3>No {activeTab} yet</h3><p>{isOwnClub ? 'Share your first update with the ENSET community.' : 'Check back soon for the latest updates.'}</p>{isOwnClub && <button className="club-button-primary" onClick={() => activeTab === 'events' ? setEvent(true) : setAnouce(true)}>{activeTab === 'events' ? 'Add Event' : 'Add Announcement'}</button>}</div>
             )}
           </div>
 

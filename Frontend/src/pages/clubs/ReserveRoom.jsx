@@ -1,3 +1,4 @@
+import ClubModal from './components/ClubModal';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -86,7 +87,7 @@ const ReserveRoom = ({ setReserve, clubId, initialData }) => {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['all-reservations']);
+      queryClient.invalidateQueries({ queryKey: ['all-reservations'] });
       setPopupMessage(initialData ? 'Reservation updated successfully!' : 'Reservation created successfully!');
       setIsSuccess(true);
       setShowPopup(true);
@@ -114,19 +115,13 @@ const ReserveRoom = ({ setReserve, clubId, initialData }) => {
       start_time: data.start_time,
       end_time:   data.end_time,
     };
-    console.log('▶️ Submitting payload:', payload);
     mutation.mutate(payload);
   };
 
   return (
     <>
-      <div className="absolute inset-0 -left-60 flex ml-30 p-4 items-center justify-center  z-50">
-        <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-sm max-h-[80vh] overflow-y-auto">
-          <h2 className="text-lg font-semibold mb-4 text-gray-800">
-            {initialData ? 'Edit Reservation' : 'Reserve a Room'}
-          </h2>
-
-          <form onSubmit={handleSubmit(onSubmit)}>
+      <ClubModal title={initialData ? 'Edit Reservation' : 'Reserve a Room'} description="Choose a room and a time for your club activity." onClose={() => setReserve(false)} busy={mutation.isPending}>
+          <form className="club-form club-room-form" onSubmit={handleSubmit(onSubmit)}>
             {/* Room Selector */}
             <div className="mb-4">
               <label htmlFor="salle_id" className="block mb-1 text-gray-700">Choose Room:</label>
@@ -192,32 +187,31 @@ const ReserveRoom = ({ setReserve, clubId, initialData }) => {
             </div>
 
             {/* Actions */}
-            <div className="flex justify-end gap-4 mt-6">
+            <div className="club-form-actions">
               <button
                 type="button"
                 onClick={() => setReserve(false)}
-                className="btn bg-white text-black border rounded"
+                className="club-button-secondary" disabled={mutation.isPending}
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="btn bg-black text-white border rounded"
+                className="club-button-primary"
                 disabled={mutation.isPending}
               >
-                {mutation.isPending ? 'Saving...' : 'Save'}
+                {mutation.isPending ? 'Saving…' : initialData ? 'Save changes' : 'Request reservation'}
               </button>
             </div>
           </form>
-        </div>
-      </div>
 
-      {/* Pop-up message */}
+      {/* Request feedback */}
       {showPopup && (
-        <div className={`absolute top-0 right-4 p-4 rounded-lg shadow-lg text-white ${isSuccess ? 'bg-green-500' : 'bg-red-500'}`}>
+        <div role="status" className={`club-notice ${isSuccess ? 'club-notice-success' : 'club-notice-error'}`}>
           {popupMessage}
         </div>
       )}
+      </ClubModal>
     </>
   );
 };

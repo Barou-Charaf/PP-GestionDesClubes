@@ -183,31 +183,19 @@
 .public-image-hint { position: absolute; left: .75rem; bottom: .75rem; padding: .35rem .6rem; border-radius: .5rem; background: #111827c9; color: white; font-size: .75rem; pointer-events: none; }
 .public-card-media .public-image-hint { top: .75rem; bottom: auto; }
 .public-image-trigger:focus-visible, .public-gallery-trigger:focus-visible, .public-announcement-trigger:focus-visible { outline: 3px solid #7c3aed; outline-offset: 3px; }
-.image-viewer { margin: auto; width: calc(100vw - 2rem); height: calc(100dvh - 2rem); max-width: 96rem; max-height: none; padding: 0; border: 0; border-radius: 1rem; background: transparent; color: #f9fafb; }
-.image-viewer::backdrop { background: #030712dc; }
-.image-viewer-panel { display: flex; flex-direction: column; height: 100%; background: #111827; border: 1px solid #374151; border-radius: inherit; overflow: hidden; }
-.image-viewer-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: 1rem; border-bottom: 1px solid #374151; }
-.image-viewer-toolbar h2 { font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.image-viewer-toolbar button { cursor: pointer; border: 1px solid #6b7280; border-radius: .5rem; padding: .5rem .75rem; min-height: 2.75rem; font-size: .875rem; }
-.image-viewer-toolbar button:hover { background: #374151; }
-.image-viewer-toolbar button:disabled { opacity: .5; cursor: not-allowed; }
-.image-viewer :focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
-.image-viewer-close { background: #6d28d9; }
-.image-viewer-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; font-size: .875rem; }
-.image-viewer-viewport { display: flex; justify-content: center; align-items: center; flex: 1; min-height: 0; overflow: auto; padding: 1rem; overscroll-behavior: contain; }
-.image-viewer-viewport img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
-.image-viewer-viewport.is-zoomed { justify-content: flex-start; align-items: flex-start; }
-.image-viewer-viewport.is-zoomed img { width: 200%; height: auto; max-width: none; max-height: none; flex-shrink: 0; }
-.image-viewer-error { padding: 2rem; text-align: center; }
+.image-viewer { margin: auto; width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 4.5rem 1.25rem 1.25rem; border: 0; background: transparent; overflow: hidden; }
+.image-viewer[open] { display: flex; align-items: center; justify-content: center; }
+.image-viewer::backdrop { background: #ffffff30; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.image-viewer > img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 8px 40px #0f172a20; }
+.image-viewer-close { position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #ffffff80; border-radius: 50%; background: #ffffffd9; color: #334155; font-size: 1.25rem; cursor: pointer; }
+.image-viewer-close:hover { background: white; color: #7c3aed; }
+.image-viewer :focus-visible { outline: 2px solid #7c3aed; outline-offset: 3px; }
+.image-viewer-error { padding: 2rem; text-align: center; background: #ffffffd9; color: #334155; border-radius: 1rem; }
 @media (max-width: 767px) {
   .hero-actions { justify-content: space-between; column-gap: 1.5rem; row-gap: 1.5rem; }
   .hero-actions > a { flex-shrink: 0; }
   .hero-actions .link { margin-left: auto; padding-block: .75rem; }
   .invitation-banner::after, .clubs-band::before, .clubs-band::after { display: none; }
   .invitation-banner > div { flex-direction: column; gap: 2rem; }
-  .image-viewer { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); }
-  .image-viewer-toolbar { padding: .75rem; }
-  .image-viewer-controls { gap: .5rem; }
-  .image-viewer-viewport { padding: .5rem; }
 }
 .public-card-media .public-image-trigger { z-index: 0; }

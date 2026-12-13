@@ -1,3 +1,4 @@
+import ClubModal from './components/ClubModal';
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
@@ -22,8 +23,7 @@ const StatusBadge = ({ status }) => {
 };
 
 const TableWrapper = ({ children }) => (
-  <div className="bg-white rounded-xl shadow-md p-6 w-full max-w-4xl mx-auto text-base">
-    <h2 className="text-lg font-bold mb-4 text-gray-800">My Reservations</h2>
+  <div className="club-table-scroll">
     {children}
   </div>
 );
@@ -40,6 +40,7 @@ const ReservationTable = ({ cancelReservation, data, isPast }) => (
         </tr>
       </thead>
       <tbody>
+        {!data.length && <tr><td colSpan={7} className="club-table-empty">No reservations in this view yet.</td></tr>}
         {data.map((res) => (
           <tr key={res.id} className="border-t border-gray-300 text-gray-700">
             <td className="p-3 text-sm">{res.id}</td>
@@ -75,9 +76,9 @@ const ReservationTable = ({ cancelReservation, data, isPast }) => (
 );
 
 const Pagination = ({ currentPage, totalPages, onPrev, onNext }) => (
-  <div className="flex justify-center items-center mt-6 gap-2 text-lg">
+  <div className="club-pagination">
     <button
-      onClick={onPrev}
+      aria-label="Previous page" onClick={onPrev}
       disabled={currentPage <= 1}
       className="p-2 rounded-full btn bg-black text-white disabled:opacity-50"
     >
@@ -87,7 +88,7 @@ const Pagination = ({ currentPage, totalPages, onPrev, onNext }) => (
       {currentPage}
     </span>
     <button
-      onClick={onNext}
+      aria-label="Next page" onClick={onNext}
       disabled={currentPage >= totalPages}
       className="p-2 rounded-full btn bg-black text-white disabled:opacity-50"
     >
@@ -114,7 +115,7 @@ export default function MyMaterialReservations({
       }),
     onSuccess: () => {
       toast.success('Material reservation deleted successfully');
-      qc.invalidateQueries(['materials']);
+      qc.invalidateQueries({ queryKey: ['material-reservations'] });
     },
     onError: (err) => {
       const msg = err.response?.data?.message || err.message;
@@ -141,18 +142,8 @@ export default function MyMaterialReservations({
   const goNext = () => setCurrentPage(p => Math.min(p + 1, totalPages));
 
   return (
-    <div className="p-8 bg-[#eaf2ff] min-h-screen text-lg absolute top-0 right-0 left-0">
-      <div className="mb-6 flex items-center justify-between">
-        <button
-          onClick={() => setSeeReservations(false)}
-          className="btn bg-white border rounded-full p-2"
-        >
-          <FontAwesomeIcon icon={faChevronLeft} className="w-4 h-4 text-gray-700" />
-        </button>
-        <h1 className="text-3xl font-bold text-gray-700">My Reservations</h1>
-      </div>
-
-      <div className="flex gap-8 border-b border-gray-200 mb-6">
+    <ClubModal title="My Material Reservations" description="Keep track of requests and their approval status." onClose={() => setSeeReservations(false)} wide>
+      <div className="club-reservation-tabs">
         <button
           onClick={() => { setCurrentTab('upcoming'); setCurrentPage(1); }}
           className={currentTab==='upcoming' ? 'border-b-2 border-gray-600 pb-2 font-semibold' : 'text-gray-500 pb-2'}
@@ -179,6 +170,6 @@ export default function MyMaterialReservations({
         onPrev={goPrev}
         onNext={goNext}
       />
-    </div>
+    </ClubModal>
   );
 }

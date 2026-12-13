@@ -1,0 +1,119 @@
+/* Scoped styles for the club workspace and its management dialogs. */
+.club-workspace { background: linear-gradient(#0095ff32, white); padding-block: 3rem 5rem; color: #334155; }
+.club-identity-card, .club-feed { border: 1px solid #e7eaf2; background: #fff; border-radius: 1.5rem; box-shadow: 0 8px 30px #33415505; }
+.club-identity-card { padding: 2rem 1.5rem; text-align: center; }
+.club-avatar { display: block; width: 8rem; height: 8rem; object-fit: cover; border-radius: 2rem; margin: 0 auto 1.5rem; border: 5px solid #f5f3ff; }
+.club-eyebrow { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7c3aed; margin-bottom: .6rem; }
+.club-identity-copy h2 { font-size: 1.35rem; line-height: 1.4; font-weight: 750; color: #1e293b; }
+.club-recognition { font-size: .8rem; line-height: 1.75; color: #64748b; margin-top: .8rem; }
+.club-contact-title { margin: 1.5rem 0 .8rem; padding-top: 1.5rem; border-top: 1px solid #eef0f5; text-align: left; font-size: .75rem; color: #475569; font-weight: 700; }
+.club-contact { display: flex; align-items: baseline; gap: .6rem; text-align: left; font-size: .8rem; color: #64748b; padding-block: .45rem; overflow-wrap: anywhere; }
+.club-contact svg { flex-shrink: 0; color: #8b5cf6; }
+.club-contact:hover { color: #7c3aed; }
+.club-feed { margin-top: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); }
+.club-feed-heading { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.club-feed-heading h2 { font-size: 1.25rem; font-weight: 700; color: #1e293b; }
+.club-workspace .public-club-tabs { padding: .3rem; gap: .3rem; background: #f5f3ff; border-radius: .75rem; }
+.club-tab { padding: .65rem 1rem; border-radius: .5rem; color: #64748b; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.club-tab[aria-pressed='true'] { background: #fff; color: #7c3aed; box-shadow: 0 1px 5px #33415510; }
+.club-empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: .8rem; padding: 3rem 1rem; border: 1px dashed #ddd6fe; border-radius: 1rem; text-align: center; background: #fdfcff; color: #8b5cf6; }
+.club-empty-state h3 { color: #334155; font-size: 1rem; font-weight: 650; }
+.club-empty-state p { color: #64748b; font-size: .85rem; line-height: 1.7; }
+.club-workspace :focus-visible, .club-dialog :focus-visible { outline: 3px solid #c4b5fd; outline-offset: 3px; }
+.club-dialog { width: min(100% - 2rem, 44rem); max-width: none; max-height: calc(100svh - 3rem); margin: auto; padding: 0; border: 1px solid #e7eaf2; border-radius: 1.25rem; background: #fff; color: #334155; box-shadow: 0 24px 90px #0f172a30; overflow: hidden; }
+.club-dialog[open] { display: flex; flex-direction: column; }
+.club-dialog-wide { width: min(100% - 2rem, 68rem); }
+.club-dialog::backdrop { background: #0f172a80; backdrop-filter: blur(4px); }
+.club-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.5rem 1.75rem; border-bottom: 1px solid #edeef4; background: linear-gradient(115deg, #fff, #faf8ff); flex-shrink: 0; }
+.club-dialog-header h2 { color: #1e293b; font-weight: 750; font-size: 1.4rem; line-height: 1.35; }
+.club-dialog-header h2 + p { font-size: .8rem; line-height: 1.7; color: #64748b; margin-top: .5rem; }
+.club-dialog-content { padding: 1.5rem 1.75rem; overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.club-icon-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; border: 1px solid #e2e8f0; border-radius: .65rem; color: #64748b; background: #fff; cursor: pointer; }
+.club-icon-button:hover { color: #7c3aed; background: #f5f3ff; }
+.club-form fieldset { border: 0; padding: 0; min-width: 0; }
+.club-form .club-field, .club-room-form > .mb-4 { margin-bottom: 1.4rem; }
+.club-form label { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin: 0 0 .6rem; padding: 0; font-size: .82rem; font-weight: 600; color: #334155; }
+.club-form label small { font-weight: 400; color: #94a3b8; font-size: .72rem; margin-left: auto; }
+.club-form label > span:not(.club-active-toggle span) { color: #8b5cf6; }
+.club-form input:not([type='checkbox']):not([type='file']), .club-form textarea, .club-form select { display: block; width: 100%; min-width: 0; min-height: 2.8rem; padding: .75rem .85rem; border: 1px solid #dce1eb; border-radius: .65rem; background: #fff; color: #334155; font-size: .9rem; line-height: 1.5; transition: border-color .15s; }
+.club-form textarea { min-height: 7rem; resize: vertical; }
+.club-form input::placeholder, .club-form textarea::placeholder { color: #94a3b8; }
+.club-form input:focus, .club-form textarea:focus, .club-form select:focus { border-color: #a78bfa; outline: 3px solid #ede9fe; outline-offset: 0; }
+.club-form [aria-invalid='true'] { border-color: #f87171 !important; }
+.club-field-error { color: #dc2626; margin-top: .5rem; font-size: .75rem; line-height: 1.6; }
+.club-field-help { color: #64748b; font-size: .75rem; line-height: 1.8; }
+.club-upload { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1.5rem 1rem; border: 1px dashed #c4b5fd; border-radius: .85rem; background: #faf8ff; color: #8b5cf6; text-align: center; }
+.club-upload p { font-size: .875rem; font-weight: 600; color: #475569; }
+.club-upload > span { color: #64748b; font-size: .75rem; line-height: 1.65; }
+.club-upload input[type='file'], .club-file-input { width: 100%; max-width: 24rem; font-size: .75rem; color: #64748b; margin-top: .75rem; min-width: 0; }
+.club-upload input::file-selector-button, .club-file-input::file-selector-button { border: 1px solid #ddd6fe; border-radius: .5rem; background: #fff; padding: .6rem .8rem; margin-right: .5rem; font: inherit; font-weight: 600; color: #7c3aed; cursor: pointer; }
+.club-upload.is-dragging { background: #ede9fe; border-color: #7c3aed; }
+.club-image-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.club-image-previews > div { position: relative; border: 1px solid #e7eaf2; border-radius: .75rem; background: #f8fafc; aspect-ratio: 4 / 3; overflow: hidden; }
+.club-image-previews img { width: 100%; height: 100%; object-fit: contain; }
+.club-image-previews button { position: absolute; right: .4rem; top: .4rem; display: grid; place-items: center; width: 2rem; height: 2rem; background: #fff; color: #64748b; border-radius: 50%; border: 1px solid #e2e8f0; cursor: pointer; }
+.club-single-preview { grid-template-columns: minmax(0, 1fr); max-width: 22rem; }
+.club-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; padding-top: 1.25rem; margin-top: 1rem; border-top: 1px solid #eef0f5; }
+.club-button-primary, .club-button-secondary, .club-dialog .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .65rem 1.1rem; border-radius: .65rem; font-size: .8rem; font-weight: 600; line-height: 1.5; cursor: pointer; text-align: center; }
+.club-button-primary { background: #7c3aed; color: white; border: 1px solid #7c3aed; }
+.club-button-primary:hover { background: #6d28d9; }
+.club-button-secondary, .club-dialog .btn { background: #fff; color: #475569; border: 1px solid #dce1eb; }
+.club-button-secondary:hover, .club-dialog .btn:hover { background: #f5f3ff; border-color: #c4b5fd; color: #7c3aed; }
+.club-dialog button:disabled, .club-form fieldset:disabled { opacity: .6; cursor: not-allowed; }
+.club-notice { margin-block: 1rem; padding: .85rem 1rem; border-radius: .65rem; font-size: .8rem; line-height: 1.7; overflow-wrap: anywhere; }
+.club-notice-error { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+.club-notice-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.club-profile-form { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr); gap: 2rem; align-items: start; }
+.club-photo-panel { display: flex; flex-direction: column; align-items: center; padding: 1.25rem; border: 1px solid #ede9fe; background: #faf8ff; border-radius: 1rem; text-align: center; min-width: 0; }
+.club-photo-panel > div { width: 8rem; height: 8rem; margin-top: 1rem; }
+.club-form .club-active-toggle { align-self: flex-start; align-items: center; margin-bottom: 0; font-size: .75rem; }
+.club-checkbox { width: 1rem; height: 1rem; accent-color: #7c3aed; }
+.club-photo-panel .club-upload-label { margin-block: 1rem; font-size: .7rem; line-height: 1.7; font-weight: 400; color: #64748b; }
+.club-panel-title { font-weight: 650; font-size: .875rem; margin: 1rem 0 .5rem; }
+.club-profile-fields { min-width: 0; display: flex; flex-direction: column; gap: 1.3rem; }
+.club-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.club-field-grid > div { min-width: 0; }
+.club-file-summary { display: flex; gap: .8rem; align-items: center; padding: 1rem; border: 1px solid #e2e8f0; border-radius: .75rem; margin-top: 1rem; color: #7c3aed; }
+.club-file-summary > span { flex: 1; min-width: 0; }
+.club-file-summary strong { display: block; font-size: .8rem; overflow-wrap: anywhere; color: #334155; }
+.club-file-summary small { color: #64748b; font-size: .7rem; }
+.club-reservation-toolbar { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.club-reservation-toolbar > button:last-child { background: #7c3aed; border-color: #7c3aed; color: white; }
+.club-table-scroll { overflow-x: auto; max-width: 100%; border: 1px solid #e7eaf2; border-radius: .85rem; }
+.club-dialog table { width: 100%; border-collapse: collapse; text-align: left; font-size: .8rem; }
+.club-dialog thead, .club-dialog thead tr { background: #f8f7fc; color: #64748b; }
+.club-dialog th { padding: .9rem 1rem; font-size: .68rem; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+.club-dialog td { padding: 1rem; font-size: .8rem; color: #475569; border-top: 1px solid #eef0f5; }
+.club-dialog tbody tr:hover { background: #fcfbff; }
+.club-dialog .club-table-empty { text-align: center; padding: 3rem 1rem; color: #94a3b8; font-size: .85rem; }
+.club-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; color: #64748b; font-size: .8rem; }
+.club-pagination button { display: grid; place-items: center; width: 2.5rem; min-height: 2.5rem; padding: .5rem; border: 1px solid #e2e8f0; border-radius: .6rem; background: white; color: #64748b; cursor: pointer; }
+.club-pagination > span, .club-pagination > p { border: 0; width: auto; padding: .5rem; font-size: .8rem; }
+.club-reservation-tabs { display: flex; gap: 1.25rem; border-bottom: 1px solid #e7eaf2; margin-bottom: 1.25rem; font-size: .85rem; }
+.club-reservation-tabs button { padding: .75rem .25rem; cursor: pointer; }
+@media (max-width: 767px) {
+  .club-workspace { padding-top: 1.25rem; }
+  .club-workspace .public-club-layout, .club-profile-form { grid-template-columns: 1fr; }
+  .club-identity-card { padding: 1.5rem; }
+  .club-feed-heading { align-items: stretch; }
+  .club-workspace .public-club-tabs { width: 100%; }
+  .club-tab { flex: 1; padding-inline: .75rem; }
+  .club-dialog, .club-dialog-wide { width: calc(100% - 1rem); max-height: calc(100svh - 1rem); border-radius: 1rem; }
+  .club-dialog-header, .club-dialog-content { padding: 1.1rem; }
+  .club-dialog-header h2 { font-size: 1.2rem; }
+  .club-form input:not([type='file']):not([type='checkbox']), .club-form textarea, .club-form select { font-size: 1rem; }
+  .club-image-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .club-single-preview { grid-template-columns: 1fr; }
+  .club-form-actions > button { flex: 1; }
+  .club-field-grid { grid-template-columns: 1fr; }
+  .club-reservation-toolbar { justify-content: stretch; }
+  .club-reservation-toolbar > button { flex: 1; }
+}
+.club-dialog .btn svg { color: inherit; }
+.club-dialog .btn.bg-red-500 { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+.club-dialog .btn.bg-indigo-500 { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
+@media (min-width: 640px) {
+  .club-room-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .club-room-form > .mb-4 { margin-bottom: 0; }
+  .club-room-form > :nth-child(1), .club-room-form > :nth-child(2), .club-room-form > :nth-child(5), .club-room-form > .club-form-actions { grid-column: 1 / -1; }
+}
