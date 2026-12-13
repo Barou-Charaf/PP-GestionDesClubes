@@ -216,7 +216,11 @@ Run these inside `Frontend/`:
 
 Frontend changes and this README can be published. `/gestion_clubs/`, `docs/` directories, and local `.env` files are listed in the root `.gitignore`; frontend dependencies and build output are ignored by `Frontend/.gitignore`.
 
-This checkout originally recorded `gestion_clubs` as a Git repository reference (a gitlink). Ignore rules do not remove already tracked entries. To stop tracking that reference while retaining the backend files locally, run the following **when you are ready to stage that change yourself**:
+This checkout originally recorded `gestion_clubs` as a Git repository reference (a gitlink). Ignore rules do not remove already tracked entries.
+
+While that reference remains tracked, the root `.gitmodules` supplies its required metadata. GitHub checkout inspects this metadata during credential cleanup even with `submodules: false`. The workflow keeps backend checkout disabled, and `update = none` also disables its default submodule update. This metadata does not publish local backend changes.
+
+To stop tracking that reference while retaining the backend files locally, run the following **when you are ready to stage that change yourself**:
 
 ```bash
 git rm --cached gestion_clubs

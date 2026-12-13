@@ -27,6 +27,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+          # The legacy backend gitlink still needs .gitmodules for auth cleanup.
           submodules: false
 
       - name: Validate Compose configuration

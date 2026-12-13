@@ -1,0 +1,4 @@
+[submodule "gestion_clubs"]
+	path = gestion_clubs
+	url = https://github.com/ELHAIDYousef/gestion_clubs.git
+	update = none
