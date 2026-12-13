@@ -9,21 +9,21 @@ import {
 
 const Footer = () => {
   return (
-    <footer className="bg-gray-100 text-gray-700 text-left pt-10">
+    <footer className="public-footer bg-gray-100 text-gray-700 text-left pt-10">
       {/* Upper section */}
-      <div className="container mx-20 py-12">
-        <div className="flex flex-col md:flex-row md:items-start">
+      <div className="public-container py-12">
+        <div className="footer-columns">
           
           {/* Logo & description */}
-          <div className="md:w-1/3 mb-8 mr-10 md:mb-0">
-            <img src={logoSrc} alt="Logo" className="h-30 mb-4 mx-auto pr-20 -mt-5 " />
-            <p className="text-[.6rem] leading-relaxed">
+          <div className="footer-about">
+            <img src={logoSrc} alt="Logo" className="footer-logo" />
+            <p className="text-sm leading-relaxed">
               École Nationale Supérieure de l'Enseignement Technique de Mohammedia (ENSET Mohammedia), founded in 1985, is a public higher-education and teacher-training institute affiliated with Hassan II University of Casablanca in Mohammedia, Morocco.
             </p>
           </div>
 
           {/* Links & contact */}
-          <div className="md:w-2/3 flex flex-col sm:flex-row justify-between gap-8">
+          <div className="footer-links">
             
             <div>
               <h4 className="text-lg font-semibold mb-3">Company</h4>
@@ -75,7 +75,7 @@ const Footer = () => {
 
       {/* Bottom bar */}
       <div className="border-t border-gray-200 py-4">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between text-xs">
+        <div className="public-container flex flex-col gap-3 md:flex-row justify-between text-xs">
           <span>© 2025 ENSET Mohammedia | All rights reserved</span>
           <span className="mt-2 md:mt-0">Created with passion  By Enset's Students</span>
         </div>

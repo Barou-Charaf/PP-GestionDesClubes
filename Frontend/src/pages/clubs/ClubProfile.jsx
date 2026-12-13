@@ -119,35 +119,33 @@ export default function ClubProfile() {
   });
 
   /* ────────────────── LOADING / ERROR STATES ────────────────── */
-  if (clubLoading) {
+  if (clubLoading || clubError || !club) {
     return (
-      <div className="flex justify-center text-green-400 items-center py-10 mt-50">
-        <FontAwesomeIcon icon={faSpinner} spin size="2x" />
-      </div>
+      <>
+        <div className="public-header-wrap"><Header login={login} /></div>
+        <main className="public-detail">
+          <div className="public-status">
+            {clubLoading ? <FontAwesomeIcon icon={faSpinner} spin size="2x" aria-label="Loading club" /> :
+              clubError ? `Error loading club data: ${clubErrorData?.message || 'Unknown error'}` :
+                'Club not found or inaccessible.'}
+          </div>
+        </main>
+        <BigFooter />
+      </>
     );
-  }
-  if (clubError) {
-    return (
-      <p className="text-center w-fit text-red-400 py-10 border-red-400 border-1 p-10 rounded-2xl my-40 mx-auto">
-        Error loading club data: {clubErrorData?.message || 'Unknown error'}
-      </p>
-    );
-  }
-  if (!club) {
-    return <p className="text-center py-10 text-gray-500">Club not found or inaccessible.</p>;
   }
 
   /* ────────────────── RENDER ────────────────── */
   return (
     <>
-      <div className="bg-gray-100 pl-5 pt-5 pr-5">
-        <Header login={role !== "admin_club" || role !== "super_admin" ? login : !login} />
+      <div className="public-header-wrap">
+        <Header login={login} />
       </div>
 
-      <main className="p-5 pt-16 bg-gradient-to-b from-[#e7f0ff] to white w-full">
-        <div className="flex w-full space-x-10">
+      <main className="public-club-main">
+        <div className="public-container public-club-layout">
           {/* ─── left column ─── */}
-          <section className="w-[24%] pt-10 pb-7 flex flex-col bg-gray-100 min-h-130 space-y-8 rounded-3xl items-center">
+          <section className="public-club-sidebar pt-10 pb-7 flex flex-col bg-gray-100 space-y-8 rounded-3xl items-center">
             <img
               src={club.logo || K}
               alt={club.name}
@@ -198,23 +196,23 @@ export default function ClubProfile() {
           </section>
 
           {/* ─── right column ─── */}
-          <section className="w-[75%]">
-           <div className='border-b border-gray-300 flex justify-between  h-fit '>
+          <section className="public-club-content">
+           <div className="public-club-heading">
             <div className=" pb-5">
-              <h2 className="text-3xl font-bold text-gray-700">Hello TO [{club.name}]</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-700">Hello TO [{club.name}]</h2>
               <p className="text-gray-800 text-[1.3rem] underline mt-2">Reviewed By You</p>
             </div>
             { club.active ? <span
-            className="bg-green-500 text-white rounded-full px-3 py-1 text-sm font-semibold h-fit w-30 text-center translate-y-5  cursor-not-allowed"
+            className="bg-green-500 text-white rounded-full px-3 py-1 text-sm font-semibold h-fit w-30 text-center cursor-not-allowed"
             >Active</span>: <span
-            className="bg-red-500 text-white rounded-full px-3 py-1 text-sm font-semibold h-fit w-30 text-center translate-y-5  cursor-not-allowed"
+            className="bg-red-500 text-white rounded-full px-3 py-1 text-sm font-semibold h-fit w-30 text-center cursor-not-allowed"
             >Inactive</span>
             }
             </div> 
 
             {/* menu visible only for own-club admins */}
             {isOwnClub && (
-              <div className="flex p-10 pl-4 space-x-3 flex-wrap">
+              <div className="public-club-actions">
                 <button onClick={() => setEdit(true)}     className="btn bg-white text-gray-500 border-gray-200 border rounded-full hover:bg-black hover:text-white mb-2">Edit Profile</button>
                 <button onClick={() => setRoom(true)}     className="btn bg-white text-gray-500 border-gray-200 border rounded-full hover:bg-black hover:text-white mb-2">Room Reservation</button>
                 <button onClick={() => setMateriel(true)} className="btn bg-white text-gray-500 border-gray-200 border rounded-full hover:bg-black hover:text-white mb-2">Material Reservation</button>
@@ -223,15 +221,15 @@ export default function ClubProfile() {
               </div>
             )}
 
-            <p className="text-gray-400 text-[.8rem] w-[80%] ml-40 pt-10 leading-7">
+            <p className="public-club-description">
               {club.description || 'No club description provided.'}
             </p>
           </section>
         </div>
 
         {/* ─── tabs & content list ─── */}
-        <section>
-          <div className="pl-8 pb-10 pt-5 flex gap-5">
+        <section className="public-container pt-8">
+          <div className="public-club-tabs">
             <button
               onClick={() => setActiveTab('announcements')}
               className={`btn rounded-full border ${activeTab === 'announcements' ? 'bg-black text-white' : 'bg-white text-gray-600'}`}>
@@ -244,7 +242,7 @@ export default function ClubProfile() {
             </button>
           </div>
 
-          <div>
+          <div className="public-card-grid">
             {contentLoading ? (
               <div className="flex justify-center items-center py-10">
                 <FontAwesomeIcon icon={faSpinner} spin size="2x" />
@@ -258,7 +256,6 @@ export default function ClubProfile() {
                 <DisplayEventAnnounce
                   key={item.id}
                   event={item}
-                  onclick={() => navigateToEvent(item.id)}
                   clicked={title => {
                     if (activeTab === 'events') {
                       navigate(`/events/${title}`);

@@ -8,11 +8,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 
 import {Contex} from "../../App"
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
+import ImageViewer from '../../components/ImageViewer';
 
 export default function Announcement() {
   const { id } = useParams();
   const {login} = useContext(Contex);
+  const [previewIndex, setPreviewIndex] = useState(null);
 
   const {
     data: event,
@@ -33,71 +35,43 @@ export default function Announcement() {
       }
       return {
         ...raw,
-        images: raw.image ? [raw.image] : [],
+        images: raw.image ? [raw.image.startsWith('http') ? raw.image : `http://localhost:8000${raw.image.startsWith('/') ? '' : '/'}${raw.image}`] : [],
       };
     },
     enabled: !!id,
     // don't throw on 404: let us handle `null`
     retry: false,
-    onError: (err) => {
-      // you can optionally inspect err.response.status === 404 here
-    },
   });
-
-  // full‐page loading spinner
-  if (isLoading) {
-    return (
-      <div className="flex justify-center text-green-400 items-center py-60">
-        <FontAwesomeIcon icon={faSpinner} spin size="2x" />
-      </div>
-    );
-  }
-
-  // full‐page error
-  if (isError) {
-    return (
-      <div className="text-center text-red-500 py-10">
-        Error loading announcement: {error.message}
-      </div>
-    );
-  }
 
   return (
     <main>
-      <section className="px-5 py-2 pt-5 bg-gray-100">
+      <section className="public-header-wrap">
         <Header login={login} />
       </section>
 
-      <section className="bg-gradient-to-b from-[#0095ff32] to-white min-h-[70vh] pt-30 px-10 relative mb-30">
-        {event ? (
+      <section className="public-detail">
+        {isLoading ? (
+          <div className="public-status">
+            <FontAwesomeIcon icon={faSpinner} spin size="2x" aria-label="Loading announcement" />
+          </div>
+        ) : isError ? (
+          <p className="public-status">Error loading announcement: {error.message}</p>
+        ) : event ? (
           <>
             <div className="flex w-full h-full justify-center items-center">
               {event.images.map((image, idx) => (
-                <img
-                  key={idx}
-                  src={
-                    image.startsWith('http')
-                      ? image
-                      : `http://localhost:8000${image.startsWith('/') ? '' : '/'}${image}`
-                  }
-                  alt={`announcement-${idx}`}
-                  className="h-[33rem] w-[50rem] object-cover rounded-2xl"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/fallback.png';
-                  }}
-                />
+                <button key={idx} type="button" className="public-announcement-trigger" onClick={() => setPreviewIndex(idx)} aria-label={`Enlarge announcement image ${idx + 1}`}>
+                  <img src={image} alt={`${event.title}, image ${idx + 1}`} className="public-announcement-image" />
+                  <span className="public-image-hint" aria-hidden="true">⤢ View image</span>
+                </button>
               ))}
             </div>
 
-            <div className="px-10 pt-3">
-              <h1 className="text-4xl tracking-wider text-gray-600 font-semibold pt-10 pb-4">
+            <div className="public-detail-copy">
+              <h1>
                 {event.title}
               </h1>
-              <p
-                style={{ wordSpacing: '0.2rem' }}
-                className="text-gray-500 text-[.9rem] tracking-wider leading-[1.7rem] pb-40 pl-5"
-              >
+              <p style={{ wordSpacing: '0.2rem' }}>
                 {event.description}
               </p>
             </div>
@@ -109,6 +83,7 @@ export default function Announcement() {
         )}
       </section>
 
+      {previewIndex !== null && <ImageViewer images={event.images} initialIndex={previewIndex} title={event.title} onClose={() => setPreviewIndex(null)} />}
       <BigFooter />
     </main>
   );

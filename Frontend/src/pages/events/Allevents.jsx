@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useState, useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -20,14 +20,13 @@ export default function Allevents() {
     data: events,
     isLoading,
     isError,
-    error,
   } = useQuery({
     queryKey: ['activities', searchTerm],
     queryFn: async () => {
       const res = await axios.get(`http://localhost:8000/api/activities`, {
         params: { search: searchTerm }
       });
-      return res.data.data;
+      return res.data.data ?? [];
     },
   });
 
@@ -37,29 +36,26 @@ export default function Allevents() {
 
   return (
     <>
-      <section className="px-5 py-2 pt-5 bg-gray-100">
+      <section className="public-header-wrap">
         <Header login={login} />
       </section>
 
-      <main className="bg-gradient-to-b from-[#0095ff32] to-white min-h-[70vh] relative
-           before:content-['ENSET'] before:text-[400px] before:text-white
-           before:z-10 before:absolute before:flex before:justify-center
-           before:tracking-widest before:-translate-y-10 before:text-center
-           before:left-0 before:border-l-8">
+      <main className="public-list-main">
+        <div className="public-container">
         
         {/* Search Input */}
-        <div className='flex justify-center z-[10000] h-20 w-fit right-0 absolute top-0 mb-20'>
+        <div className="public-search">
           <input
             onChange={(e) => setSearchTerm(e.target.value)}
             type="text"
             placeholder='Search Event By Name'
-            className='h-10 w-80 my-10 mr-6 rounded-2xl text-sm text-gray-400 bg-white border-1 border-gray-300 placeholder:text-[.7rem] placeholder:text-gray-300 pl-5 focus:outline-1'
+            aria-label="Search events"
           />
         </div>
 
-        <div className="w-full h-fit flex px-6 gap-10 z-20 relative pt-30 pb-20">
+        <div className="public-results">
           {isLoading && (
-            <div className="flex justify-center w-full text-center text-green-400 items-center py-10 mt-50">
+            <div className="public-status">
               <FontAwesomeIcon icon={faSpinner} spin size="2x" />
             </div>
           )}
@@ -75,7 +71,7 @@ export default function Allevents() {
           )}
 
           {!isLoading && !isError && events?.length > 0 && (
-            <div className="grid gap-4 grid-cols-3">
+            <div className="public-card-grid">
               {events.map((ev) => (
                 <DisplayEventAnnounce
                   key={ev.id}
@@ -86,10 +82,9 @@ export default function Allevents() {
             </div>
           )}
         </div>
-       <div className='w-full h-fit pt-30'>
-        <BigFooter />
-        </div>
+       </div>
       </main>
+      <BigFooter />
     </>
   );
 }

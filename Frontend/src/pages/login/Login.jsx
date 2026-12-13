@@ -1,22 +1,21 @@
 // src/pages/login/Login.jsx
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import axios from 'axios';
 import * as yup from "yup";
 import { useForm } from 'react-hook-form';
 import { yupResolver } from "@hookform/resolvers/yup";
 import loginImage from "../../assets/Login.png";
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Contex } from '../../App';
 import Cookies from 'js-cookie';
 
 // Toastify imports
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function Login() {
   const navigate = useNavigate();
   const { setRole, setLogin } = useContext(Contex);
-  const [postResponse, setPostResponse] = useState(null);
 
   /* ------------- validation ------------- */
   const shema = yup.object().shape({
@@ -64,53 +63,45 @@ export default function Login() {
 
   return (
     <main
-      className='w-screen md:px-10 md:py-10 md:bg-gradient-to-r md:from-[#1c1d21] md:from-50% md:to-50% md:to-purple-600 text-gray-300 flex flex-col md:flex-row-reverse '
+      className="public-login"
     >
-      <ToastContainer />
+
 
       {/* ---------- WELCOME / IMAGE SIDE ---------- */}
       <section
-        className=' relative bg-purple-600 md:bg-transparent md:w-1/2 w-full flex flex-col md:h-[100vh]  justify-evenly items-center  md:shadow-2xl md:rounded-r-4xl md:p-0 py-10 px-2'
+        className="login-welcome"
       >
-        <span className='z-20'>
-          <h1 className='potato-container before:top-0 before:left-0 before:size:40 after:top-0 after:right-0 text-6xl font-bold'>
-            Welcom to <br />
-            <span className='potato-container after:top-40 after:right-20 before:top-20 before:left-50 font-normal'>
-              Enset's Clubs
-            </span>
-          </h1>
-          <p className='potato-container before:top-80 before:right-10 after:top-80 after:left-40 text-sm pl-1 mt-3'>
-            login to access your ccount
-          </p>
-        </span>
-
-        <div className='potato-container after:bottom-0 after:right-30 before:bottom-20 before:left-10 w-[70%] z-20'>
-          <img src={loginImage} alt="" className='w-full h-full object-cover' />
+        <div>
+          <h1>Welcom to <br /><span>Enset's Clubs</span></h1>
+          <p>login to access your ccount</p>
         </div>
+        <img src={loginImage} alt="" />
       </section>
 
       {/* ------------------ FORM SIDE ------------------ */}
       <section
-        className='bg-[#1c1d21] md:bg-transparent md:w-1/2 w-full flex flex-col md:h-[100vh] justify-evenly items-center shadow-[#00000082] md:drop-shadow-2xl md:shadow-2xl md:rounded-l-4xl text-gray-300 p-10'
+        className="login-form-side"
       >
         <form
-          className='w-full md:w-[70%] flex flex-col items-center gap-15'
+          className="login-form"
           onSubmit={handleSubmit(onSubmit)}
         >
-          <span className='w-full'>
-            <h1 className='md:text-5xl text-3xl mb-5 font-extrabold w-[90%] pl-4'>Login</h1>
-            <p className='text-[.8rem] w-[90%] text-gray-500 tracking-wider pl-4'>
+          <span className="login-form-intro">
+            <h1>Login</h1>
+            <p>
               Enter your account details
             </p>
           </span>
 
-          <span className='flex flex-col items-center gap-5 w-full'>
+          <span className="login-fields">
             <input
               type="text"
               id='email'
+              aria-label='Email'
+              autoComplete='username'
               placeholder='Email'
               {...register('email')}
-              className='placeholder-gray-300 w-[90%] pb-2 outline-0 border-b-gray-600 border-b text-sm font-extralight'
+
             />
             {errors.email &&
               <label htmlFor="email" className='w-[90%] text-[.7rem] text-red-400'>
@@ -121,9 +112,11 @@ export default function Login() {
             <input
               type="text"
               id="password"
+              aria-label="Password"
+              autoComplete="current-password"
               placeholder='Password'
               {...register('password')}
-              className='placeholder-gray-300 w-[90%] pb-2 outline-0 border-b-gray-600 border-b text-sm font-extralight'
+
             />
             {errors.password &&
               <label htmlFor="password" className='w-[90%] text-[.7rem] text-red-400'>
@@ -132,7 +125,7 @@ export default function Login() {
             }
 
             <button
-              className='btn w-[92%] my-3 mx-auto bg-purple-600 py-2'
+              className="btn bg-purple-600"
             >
               Login
             </button>
