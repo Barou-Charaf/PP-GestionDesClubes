@@ -233,3 +233,14 @@ git rm --cached gestion_clubs
 ```
 
 This command stages removal of the reference from the parent repository; it does not delete the backend directory. No staging or commits are performed by the local setup. Backend development remains separate from this frontend repository.
+# Run with Docker Compose
+
+The repository root Compose file builds the React frontend and Laravel API. Docker Compose must be installed, and the `gestion_clubs` submodule must be checked out.
+
+```sh
+docker compose up --build
+```
+
+Open the frontend at <http://localhost:8080>. The API is available at <http://localhost:8000>. Set `FRONTEND_PORT` or `BACKEND_PORT` in the shell to use different host ports. The API container uses SQLite and stores its database and uploaded files in named Docker volumes. On first start it creates an application key and runs pending migrations.
+
+Stop the services with `docker compose down`. To remove the persisted database and uploads as well, use `docker compose down --volumes`.
